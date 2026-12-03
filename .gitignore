@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.DS_Store
+
+# Generated datasets, model binaries, and charts are reproducible.
+data/raw/*.csv
+data/processed/*.csv
+models/*.joblib
+reports/figures/*.png
+
+# Keep the model comparison CSV in the project when results are generated.

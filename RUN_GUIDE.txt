@@ -1,0 +1,181 @@
+HOUSE PRICE PREDICTOR - WINDOWS BEGINNER RUN GUIDE
+==================================================
+
+This guide assumes Windows 10/11 and an internet connection for the first
+dataset download. Commands below are for PowerShell, including the VS Code
+integrated terminal.
+
+1. INSTALL PYTHON
+-----------------
+1. Visit https://www.python.org/downloads/ and download a current Python 3
+   release (Python 3.10 or newer is recommended).
+2. Run the installer and check "Add python.exe to PATH" before selecting
+   "Install Now".
+3. Open PowerShell and verify the installation:
+
+   py --version
+   python --version
+
+If `python` is not recognized, close and reopen the terminal. If needed, rerun
+the Python installer and enable the PATH option.
+
+2. INSTALL VISUAL STUDIO CODE
+-----------------------------
+1. Visit https://code.visualstudio.com/ and install Visual Studio Code.
+2. Open VS Code and install the Microsoft "Python" extension from Extensions.
+
+3. CREATE AND OPEN THE PROJECT FOLDER
+-------------------------------------
+The project files are in:
+
+   C:\Users\PC13\Downloads\House price predictor
+
+In VS Code, choose File > Open Folder... and select that folder. To create a
+new folder yourself instead, open PowerShell and run:
+
+   New-Item -ItemType Directory -Force -Path "$HOME\Downloads\House-Price-Predictor"
+   Set-Location "$HOME\Downloads\House-Price-Predictor"
+
+If you created a new folder, copy the project files into it before continuing.
+
+4. OPEN THE TERMINAL
+--------------------
+In VS Code, choose Terminal > New Terminal. Confirm the terminal is at the
+project folder. You can also move there with:
+
+   Set-Location "$HOME\Downloads\House price predictor"
+
+5. CREATE A VIRTUAL ENVIRONMENT
+-------------------------------
+Run this once from the project folder:
+
+   py -m venv .venv
+
+A virtual environment keeps this project's Python libraries separate from
+other projects.
+
+6. ACTIVATE THE ENVIRONMENT
+---------------------------
+For PowerShell:
+
+   .\.venv\Scripts\Activate.ps1
+
+The prompt should begin with `(.venv)`. If PowerShell says script execution is
+disabled, run this command for the current terminal only, then activate again:
+
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   .\.venv\Scripts\Activate.ps1
+
+For Command Prompt instead of PowerShell, activate with:
+
+   .venv\Scripts\activate.bat
+
+7. INSTALL THE LIBRARIES
+------------------------
+With the environment active, run:
+
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+
+8. DOWNLOAD AND PREPARE THE DATASET
+-----------------------------------
+Run:
+
+   python prepare_data.py
+
+Scikit-learn downloads the California Housing dataset the first time (internet
+required), then saves it at `data\raw\housing.csv`. The script prints column
+information, missing-value counts, duplicate count, and creates:
+
+   data\processed\train.csv
+   data\processed\test.csv
+
+9. TRAIN THE SIX MODELS
+-----------------------
+Run:
+
+   python train.py
+
+This also creates EDA charts under `reports\figures\`, saves six `.joblib`
+pipelines under `models\`, writes `reports\model_comparison.csv`, and prints
+the test R2, MAE, and RMSE values. Training can take a few minutes.
+
+10. START THE STREAMLIT APPLICATION
+-----------------------------------
+Run:
+
+   python -m streamlit run app.py
+
+If Streamlit asks you for an email address, press Enter to skip.
+
+11. OPEN THE APPLICATION IN A BROWSER
+-------------------------------------
+Streamlit normally opens a browser automatically. If it does not, copy this
+address into your browser:
+
+   http://localhost:8501
+
+Use the sidebar's Appearance menu to select Ocean, Forest, Sunset, Midnight,
+Aurora, Lavender, or Coral.
+Use the tabs to enter district features, compare all six estimates, inspect
+the data and charts, and see the best model by test RMSE. The responsive
+dashboard uses subtle animated color accents and 3D hover depth effects (and
+respects the computer's reduced-motion accessibility setting). The app displays predictions in US
+dollars; raw target values and metric errors use units of $100,000.
+
+To stop the app, click the terminal and press Ctrl+C.
+
+COMMON ERRORS
+-------------
+
+`python` or `py` is not recognized:
+  Reinstall Python with "Add python.exe to PATH" checked; close and reopen
+  VS Code afterward.
+
+PowerShell blocks Activate.ps1:
+  Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then run
+  `.\.venv\Scripts\Activate.ps1` again. This changes policy only in the open
+  terminal process.
+
+`No module named ...`:
+  Activate `.venv` and run `python -m pip install -r requirements.txt` again.
+  Make sure VS Code is using the `.venv` interpreter.
+
+Dataset download fails:
+  Confirm internet access and rerun `python prepare_data.py`. The first run
+  downloads data from Scikit-learn's data source.
+
+The application says models or comparison results are missing:
+  Run `python train.py` from the project folder and wait for it to finish.
+
+Port 8501 is already in use:
+  Run `python -m streamlit run app.py --server.port 8502` and open
+  `http://localhost:8502`.
+
+PowerShell says a path cannot be found:
+  Use `Set-Location "$HOME\Downloads\House price predictor"` and verify the
+  project files are in that folder with `Get-ChildItem`.
+
+HOW TO EXPLAIN THIS PROJECT IN A JOB INTERVIEW
+----------------------------------------------
+1. "I used Scikit-learn's California Housing data to predict a district's
+   median house value from eight numeric census features."
+2. "I inspected missing values and duplicates, examined distributions and
+   correlations, and used IQR counts and boxplots to investigate outliers.
+   I did not remove legitimate extreme observations."
+3. "I split the data into training and test sets before fitting preprocessing.
+   Each saved Pipeline imputes missing numeric values and scales features;
+   this prevents information from the test set leaking into training."
+4. "I trained Linear Regression, Decision Tree, Random Forest, Gradient
+   Boosting, KNN, and linear-kernel Support Vector Regression."
+5. "I evaluated every model on the same held-out test set using R2, MAE, and
+   RMSE, then selected the lowest test RMSE as the best model. I report the
+   actual generated results rather than quoting made-up scores."
+6. "I saved full pipelines with Joblib and built a Streamlit app for predictions
+   from all models. The dataset target is in $100,000 units, so I multiply
+   predictions by 100,000 to display dollars."
+7. "The target is a 1990 census district median, not a modern individual home
+   sale price, so I explain the dataset's age and scope as limitations."
+
+Before an interview, run `python train.py` and read the measured values in
+`reports\model_comparison.csv`; use those actual results when discussing scores.
